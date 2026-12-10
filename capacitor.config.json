@@ -1,0 +1,8 @@
+{
+  "appId": "com.hisab.personal",
+  "appName": "আমার হিসাব",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
