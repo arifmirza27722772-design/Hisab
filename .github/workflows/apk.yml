@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, package.json, capacitor.config.json, PermPlugin.java, MainActivity.java]
+    paths: [index.html, package.json, capacitor.config.json, '*.java']
 permissions:
   contents: write
 jobs:
@@ -48,11 +48,12 @@ jobs:
       - name: Android project
         run: |
           npx cap add android
-          cp PermPlugin.java MainActivity.java android/app/src/main/java/com/hisab/personal/
+          cp *.java android/app/src/main/java/com/hisab/personal/
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do n=${d%%:*}; s=${d##*:}; for f in ic_launcher ic_launcher_round; do cp ic$s.png android/app/src/main/res/mipmap-$n/$f.png; done; done
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           npx cap sync android
-          sed -i 's#<application#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.VIBRATE"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/><application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.VIBRATE"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/><uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/><uses-permission android:name="android.permission.WAKE_LOCK"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/><application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<activity android:name="com.hisab.personal.AlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleTask" android:theme="@android:style/Theme.DeviceDefault.NoActionBar"/><service android:name="com.hisab.personal.AlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback"/><receiver android:name="com.hisab.personal.AlarmReceiver" android:exported="false"/><receiver android:name="com.hisab.personal.BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1/versionCode $RUN/; s/versionName \"1.0\"/versionName \"1.0.$RUN\"/" android/app/build.gradle
       - name: Build
         run: cd android && ./gradlew assembleRelease --no-daemon
